@@ -45,7 +45,8 @@
         {
           "locationWhenInUsePermission": "Permitir que o MeuAppDeSaude use sua localização GPS para calcular a distância até os campi e clínicas-escola da UNC."
         }
-      ]
+      ],
+      "expo-sharing"
     ]
   }
 }

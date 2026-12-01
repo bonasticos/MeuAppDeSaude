@@ -42,11 +42,18 @@ cp .env.example .env
 
 ### Comandos úteis
 ```bash
-# Iniciar servidor Expo (QR Code para Android/iOS)
+# Iniciar servidor Expo (QR Code para Android / iPhone no Expo Go SDK 58)
 npm start
+
+# Limpar cache do Metro ou usar túnel (útil no iPhone em redes restritas)
+npx expo start --clear
+npx expo start --tunnel --clear
 
 # Abrir no navegador (Expo Web)
 npm run web
+
+# Verificar integridade das dependências Expo SDK 58
+npx expo-doctor
 
 # Validar tipagem TypeScript
 npx tsc --noEmit
@@ -58,13 +65,15 @@ npm test
 npx expo export --platform web
 ```
 
-### Configuração da Nuvem (Supabase — Passos Manuais)
-1. Crie um projeto no painel do **Supabase** e copie a URL e a `anon key` para o seu `.env` local (baseado em [`.env.example`](.env.example)).
-2. Execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) no **SQL Editor** do Supabase (script idempotente: cria tabelas, colunas, RLS e políticas do bucket `avatars`).
-3. Configure as **Redirect URLs** no Supabase Auth incluindo `meuappdesaude://redefinir-senha` e o domínio Web utilizado.
+### Configuração da Nuvem (Supabase)
+1. No painel do **Supabase** do projeto, certifique-se de que [`supabase/schema.sql`](supabase/schema.sql) foi executado no **SQL Editor** (script idempotente: cria as 11 tabelas, colunas, políticas RLS e o bucket `avatars`).
+2. Crie um `.env` local (baseado em [`.env.example`](.env.example), nunca versionado) com a **Project URL** e a chave pública (**Publishable** ou **`anon`**) em `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Nunca coloque chaves `Secret` / `service_role` no `.env` do aplicativo.
+3. Em **Authentication → URL Configuration**, adicione nas **Redirect URLs** o deep link `meuappdesaude://redefinir-senha` e a URL Web `/redefinir-senha`.
 4. Faça o deploy da Edge Function de exclusão LGPD com a Supabase CLI (mantendo `SUPABASE_SERVICE_ROLE_KEY` somente no servidor):
    ```bash
-   supabase functions deploy delete-account
+   npx supabase login
+   npx supabase link --project-ref SEU_PROJECT_REF
+   npx supabase functions deploy delete-account
    ```
 
 ---
@@ -72,7 +81,8 @@ npx expo export --platform web
 ## Estrutura do Projeto
 
 ```text
-.github/workflows/ci.yml          # Pipeline CI: expo-doctor, checagens estáticas, tsc, Jest e bundles Web/iOS
+.github/workflows/ci.yml                # Pipeline CI: expo-doctor, checagens estáticas, tsc, Jest e bundles Web/iOS
+Relatorio_Final_MeuAppDeSaude_UNC.pdf   # Relatório técnico completo, divisão por turmas e prints do app
 src/
 ├── components/
 │   ├── ClinicaCharts.tsx         # Gráficos em barras acessíveis integrados aos tokens do Design System
@@ -158,13 +168,13 @@ O acompanhamento das turmas é organizado no GitHub Project [**MeuAppDeSaude - F
 - **4ª Fase (`Media`):** Regras clínicas, unificação Corpo & Movimento em 3 abas, prontuário PDF, questionários/gráficos e validações multiplataforma.
 - **2ª Fase (`Facil`):** Modais clínicos, redesign acessível, remoção de emojis estruturais/`RFxx`, máscaras de formulário e revisão de contatos UNC.
 
-### Pendências manuais abertas no board
-- [ ] **[6ª Fase · Difícil]** Provisionar projeto no painel do Supabase, executar `supabase/schema.sql` e preencher `.env` ([#22](https://github.com/bonasticos/MeuAppDeSaude/issues/22)).
-- [ ] **[6ª Fase · Difícil]** Fazer deploy da Edge Function `delete-account`, configurar Redirect URLs e validar fluxo E2E no Supabase real ([#45](https://github.com/bonasticos/MeuAppDeSaude/issues/45)).
-- [ ] **[4ª Fase · Média]** Validar app em dispositivos físicos (Android/iOS) e viewports Web responsivos `375 / 768 / 1280 px` ([#49](https://github.com/bonasticos/MeuAppDeSaude/issues/49)).
+### Pendências manuais e entregas documentais
+- [ ] **[6ª Fase · Difícil]** Finalizar validação do projeto Supabase em nuvem e manter cada `.env` local configurado via `Project Settings → API Keys` ([#22](https://github.com/bonasticos/MeuAppDeSaude/issues/22) — `schema.sql` já aplicado).
+- [ ] **[6ª Fase · Difícil]** Concluir configuração de Redirect URLs e validação E2E completa na nuvem ([#45](https://github.com/bonasticos/MeuAppDeSaude/issues/45) — Edge Function `delete-account` já implantada).
+- [ ] **[4ª Fase · Média]** Concluir bateria formal em dispositivos Android físicos e viewports Web responsivos `375 / 768 / 1280 px` ([#49](https://github.com/bonasticos/MeuAppDeSaude/issues/49) — validado no iPhone via Expo Go SDK 58).
 - [ ] **[2ª Fase · Fácil]** Confirmar telefones oficiais de Fisioterapia e Enfermagem junto às coordenações da UNC ([#53](https://github.com/bonasticos/MeuAppDeSaude/issues/53)).
 
-Consulte também [`REQUISITOS.md`](REQUISITOS.md) para o detalhamento dos requisitos de domínio.
+Consulte também [`REQUISITOS.md`](REQUISITOS.md) para o detalhamento dos requisitos de domínio e [`Relatorio_Final_MeuAppDeSaude_UNC.pdf`](Relatorio_Final_MeuAppDeSaude_UNC.pdf) para o relatório completo de consolidação técnica, divisão por turmas e prints reais das telas.
 
 ---
 
